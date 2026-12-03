@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Images merge tool</title>
+<body style="font:16px sans-serif;padding:24px;max-width:520px">
+<h3>Images merge tool</h3>
+<p>1) Purani file (jis mein images hain):<br><input type="file" id="old" accept=".html"></p>
+<p>2) Nayi file (jis mein PASTE_..._HERE hai):<br><input type="file" id="neu" accept=".html"></p>
+<button id="go">Merge &amp; Download</button>
+<p id="msg"></p>
+<script>
+const read=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsText(f)});
+const keys={COVER:'UklGRhYSAQBX',BOTTOM:'UklGRngwAABX',TOP:'UklGRqIOAABX',TILE:'UklGRrIYAABX'};
+go.onclick=async()=>{
+  const o=old.files[0],n=neu.files[0];
+  if(!o||!n){msg.textContent='Dono files chunein';return}
+  const oldT=await read(o);let newT=await read(n);
+  const uris=oldT.match(/data:image\/webp;base64,[A-Za-z0-9+\/=]+/g)||[];
+  const miss=[];
+  for(const k in keys){
+    const u=uris.find(s=>s.startsWith('data:image/webp;base64,'+keys[k]));
+    if(!u){miss.push(k);continue}
+    newT=newT.split('PASTE_'+k+'_DATA_URI_HERE').join(u);
+  }
+  if(miss.length){msg.textContent='Purani file mein yeh image nahi mili: '+miss.join(', ');return}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([newT],{type:'text/html'}));
+  a.download='index-final.html';a.click();
+  msg.textContent='Ho gaya! index-final.html download ho gayi.';
+};
+</script>
